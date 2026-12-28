@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Неоновый Тетрис — CodeGame</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .tetris-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .hud-bar {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #e0e7ff;
+    }
+    canvas#tetris-canvas {
+      background: rgba(9, 11, 20, 0.95);
+      border: 2px solid rgba(129, 140, 248, 0.5);
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(79, 70, 229, 0.25);
+      max-width: 100%;
+    }
+    .touch-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 58px);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .t-btn {
+      background: rgba(99, 102, 241, 0.25);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1.2rem;
+      padding: 12px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .t-btn:active { background: rgba(99, 102, 241, 0.6); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-bar">
+    <a href="../index.html" class="logo">← Назад в каталог игр</a>
+    <div class="stats-badge">⭐ Твои очки: <span id="total-stars">0</span>
+    <div id="auth-slot"></div>
+</div>
+  </div>
+</header>
+
+<main>
+  <div class="poster-layout">
+    <!-- Левая колонка: Игровое поле Тетриса -->
+    <div class="panel">
+      <h2>🧱 Неоновый Тетрис</h2>
+
+      <div class="tetris-wrap">
+        <div class="hud-bar">
+          <span>Счёт: <b id="score" style="color:#34d399;">0</b></span>
+          <span>Линии: <b id="lines" style="color:#60a5fa;">0</b></span>
+          <span>Рекорд: <b id="best-score" style="color:#fde047;">0</b></span>
+          <button class="btn btn-secondary" style="padding: 4px 12px;" onclick="startGame()">↺ Старт</button>
+        </div>
+
+        <canvas id="tetris-canvas" width="240" height="480"></canvas>
+
+        <!-- Удобные кнопки управления для телефона и мышки -->
+        <div class="touch-controls">
+          <button class="t-btn" onclick="movePiece(-1)">◀</button>
+          <button class="t-btn" onclick="rotatePiece()">↻</button>
+          <button class="t-btn" onclick="dropPiece()">▼</button>
+          <button class="t-btn" onclick="movePiece(1)">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правая колонка: Правила и чистый Python код -->
+    <div>
+      <div class="panel">
+        <h2>📖 Описание и правила игры</h2>
+        <p>Поворачивай и укладывай падающие неоновые тетрамино так, чтобы заполнять сплошные горизонтальные ряды без пустот.</p>
+        <ul>
+          <li><b>Награда:</b> каждая убранная линия даёт +100 очков в партии и сразу начисляет <b>+5 ⭐</b> в общий банк портала!</li>
+          <li><b>Управление на ПК:</b> <code>← / →</code> (движение), <code>↑</code> или <code>W</code> (поворот фигуры), <code>↓</code> или <code>S</code> (ускорить падение).</li>
+          <li><b>Управление на телефоне:</b> кнопки под игровым стаканом.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>🐍 Исходный код на Python (Без веб-оформления)</h2>
+        <p>Матричная логика вращения фигур и очистки линий на чистом Python (<code>tetris.py</code>):</p>
+        <pre class="code-box" id="raw-python-code">import random
+
+WIDTH, HEIGHT = 10, 18
+
+SHAPES = [
+    [[1, 1, 1, 1]],
+    [[1, 1], [1, 1]],
+    [[0, 1, 0], [1, 1, 1]],
+    [[1, 0, 0], [1, 1, 1]],
+    [[0, 0, 1], [1, 1, 1]],
+    [[0, 1, 1], [1, 1, 0]],
+    [[1, 1, 0], [0, 1, 1]]
+]
+
+def rotate(shape):
+    return [list(row) for row in zip(*shape[::-1])]
+
+def check_collision(board, shape, offset_x, offset_y):
+    for y, row in enumerate(shape):
+        for x, cell in enumerate(row):
+            if cell:
+                nx, ny = offset_x + x, offset_y + y
+                if nx < 0 or nx >= WIDTH or ny >= HEIGHT:
+                    return True
+                if ny >= 0 and board[ny][nx]:
+                    return True
+    return False
+
+def clear_lines(board):
+    new_board = [row for row in board if any(cell == 0 for cell in row)]
+    cleared = HEIGHT - len(new_board)
+    for _ in range(cleared):
+        new_board.insert(0, [0] * WIDTH)
+    return new_board, cleared
+
+def print_board(board, shape, ox, oy, score):
+    temp = [row[:] for row in board]
+    for y, row in enumerate(shape):
+        for x, cell in enumerate(row):
+            if cell and 0 <= oy + y < HEIGHT:
+                temp[oy + y][ox + x] = 2
+    print(f"\nСчёт: {score}")
+    for row in temp:
+        print("|" + "".join("#" if c else "." for c in row) + "|")
+
+def main():
+    board = [[0] * WIDTH for _ in range(HEIGHT)]
+    score = 0
+    shape = random.choice(SHAPES)
+    ox, oy = WIDTH // 2 - 1, 0
+
+    while True:
+        print_board(board, shape, ox, oy, score)
+        cmd = input("Ход (a-влево, d-вправо, w-поворот, s-вниз, q-выход): ").lower().strip()
+        if cmd == "q":
+            break
+        if cmd == "a" and not check_collision(board, shape, ox - 1, oy):
+            ox -= 1
+        elif cmd == "d" and not check_collision(board, shape, ox + 1, oy):
+            ox += 1
+        elif cmd == "w":
+            rotated = rotate(shape)
+            if not check_collision(board, rotated, ox, oy):
+                shape = rotated
+
+        if not check_collision(board, shape, ox, oy + 1):
+            oy += 1
+        else:
+            for y, row in enumerate(shape):
+                for x, cell in enumerate(row):
+                    if cell and oy + y >= 0:
+                        board[oy + y][ox + x] = 1
+            board, cleared = clear_lines(board)
+            score += cleared * 100
+            shape = random.choice(SHAPES)
+            ox, oy = WIDTH // 2 - 1, 0
+            if check_collision(board, shape, ox, oy):
+                print(f"Стакан заполнен! Итоговый счёт: {score}")
+                break
+
+if __name__ == "__main__":
+    main()</pre>
+        <button class="btn" onclick="downloadPyFile()">⬇ Скачать чистый код (tetris_pyarcade.py)</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  PyArcade · Играй онлайн или скачивай чистый исходный код на Python
+</footer>
+
+<script>
+  const canvas = document.getElementById("tetris-canvas");
+  const ctx = canvas.getContext("2d");
+  const COLS = 10;
+  const ROWS = 20;
+  const BLOCK = 24;
+
+  const COLORS = [
+    null,
+    "#38bdf8", // I
+    "#fde047", // O
+    "#c084fc", // T
+    "#fb923c", // L
+    "#60a5fa", // J
+    "#34d399", // S
+    "#f87171"  // Z
+  ];
+
+  const SHAPES = [
+    [],
+    [[1, 1, 1, 1]],
+    [[2, 2], [2, 2]],
+    [[0, 3, 0], [3, 3, 3]],
+    [[4, 0, 0], [4, 4, 4]],
+    [[0, 0, 5], [5, 5, 5]],
+    [[0, 6, 6], [6, 6, 0]],
+    [[7, 7, 0], [0, 7, 7]]
+  ];
+
+  let board = [];
+  let piece = null;
+  let score = 0;
+  let lines = 0;
+  let bestScore = parseInt(localStorage.getItem("pyarcade_tetris_best") || "0", 10);
+  let dropTimer = null;
+  let speed = 550;
+
+  document.getElementById("best-score").textContent = bestScore;
+  document.getElementById("total-stars").textContent = localStorage.getItem("pyarcade_stars") || "0";
+
+  function addStars(amount) {
+    const current = parseInt(localStorage.getItem("pyarcade_stars") || "0", 10);
+    const updated = current + amount;
+    localStorage.setItem("pyarcade_stars", String(updated));
+    document.getElementById("total-stars").textContent = String(updated);
+  }
+
+  function createEmptyBoard() {
+    return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  }
+
+  function spawnPiece() {
+    const id = Math.floor(Math.random() * 7) + 1;
+    const matrix = SHAPES[id].map(row => [...row]);
+    piece = {
+      matrix: matrix,
+      x: Math.floor(COLS / 2) - Math.floor(matrix[0].length / 2),
+      y: 0
+    };
+    if (collide(board, piece)) {
+      clearInterval(dropTimer);
+      dropTimer = null;
+      drawGameOver();
+    }
+  }
+
+  function collide(b, p) {
+    for (let y = 0; y < p.matrix.length; y++) {
+      for (let x = 0; x < p.matrix[y].length; x++) {
+        if (p.matrix[y][x] !== 0) {
+          const nx = p.x + x;
+          const ny = p.y + y;
+          if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+          if (ny >= 0 && b[ny][nx] !== 0) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function merge(b, p) {
+    p.matrix.forEach((row, y) => {
+      row.forEach((val, x) => {
+        if (val !== 0 && p.y + y >= 0) {
+          b[p.y + y][p.x + x] = val;
+        }
+      });
+    });
+  }
+
+  function sweepLines() {
+    let cleared = 0;
+    for (let y = ROWS - 1; y >= 0; y--) {
+      if (board[y].every(val => val !== 0)) {
+        board.splice(y, 1);
+        board.unshift(Array(COLS).fill(0));
+        cleared++;
+        y++;
+      }
+    }
+    if (cleared > 0) {
+      lines += cleared;
+      score += cleared * 100 * cleared;
+      addStars(cleared * 5);
+
+      document.getElementById("score").textContent = score;
+      document.getElementById("lines").textContent = lines;
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("pyarcade_tetris_best", String(bestScore));
+        document.getElementById("best-score").textContent = bestScore;
+      }
+
+      if (speed > 180) {
+        speed = Math.max(180, 550 - lines * 15);
+        clearInterval(dropTimer);
+        dropTimer = setInterval(dropPiece, speed);
+      }
+    }
+  }
+
+  function movePiece(dir) {
+    if (!piece || !dropTimer) return;
+    piece.x += dir;
+    if (collide(board, piece)) {
+      piece.x -= dir;
+    }
+    draw();
+  }
+
+  function rotatePiece() {
+    if (!piece || !dropTimer) return;
+    const prev = piece.matrix;
+    const rotated = prev[0].map((_, idx) => prev.map(row => row[idx]).reverse());
+    piece.matrix = rotated;
+    if (collide(board, piece)) {
+      piece.matrix = prev;
+    }
+    draw();
+  }
+
+  function dropPiece() {
+    if (!piece || !dropTimer) return;
+    piece.y++;
+    if (collide(board, piece)) {
+      piece.y--;
+      merge(board, piece);
+      sweepLines();
+      spawnPiece();
+    }
+    draw();
+  }
+
+  function drawMatrix(matrix, offsetX, offsetY) {
+    matrix.forEach((row, y) => {
+      row.forEach((val, x) => {
+        if (val !== 0) {
+          ctx.fillStyle = COLORS[val];
+          ctx.fillRect((offsetX + x) * BLOCK + 1, (offsetY + y) * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+        }
+      });
+    });
+  }
+
+  function draw() {
+    ctx.fillStyle = "#090b14";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "rgba(129, 140, 248, 0.08)";
+    for (let x = 0; x < COLS; x++) {
+      for (let y = 0; y < ROWS; y++) {
+        ctx.strokeRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+      }
+    }
+
+    drawMatrix(board, 0, 0);
+    if (piece) drawMatrix(piece.matrix, piece.x, piece.y);
+  }
+
+  function drawGameOver() {
+    ctx.fillStyle = "rgba(9, 11, 20, 0.82)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 20px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Игра окончена!", canvas.width / 2, canvas.height / 2 - 10);
+    ctx.font = "15px Segoe UI, sans-serif";
+    ctx.fillStyle = "#a5b4fc";
+    ctx.fillText(`Счёт: ${score}`, canvas.width / 2, canvas.height / 2 + 18);
+  }
+
+  function startGame() {
+    if (dropTimer) clearInterval(dropTimer);
+    board = createEmptyBoard();
+    score = 0;
+    lines = 0;
+    speed = 550;
+    document.getElementById("score").textContent = "0";
+    document.getElementById("lines").textContent = "0";
+    spawnPiece();
+    draw();
+    dropTimer = setInterval(dropPiece, speed);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === "arrowleft" || k === "a") { e.preventDefault(); movePiece(-1); }
+    if (k === "arrowright" || k === "d") { e.preventDefault(); movePiece(1); }
+    if (k === "arrowup" || k === "w") { e.preventDefault(); rotatePiece(); }
+    if (k === "arrowdown" || k === "s") { e.preventDefault(); dropPiece(); }
+  });
+
+  function downloadPyFile() {
+    const header = [
+      "# ==========================================",
+      "# Скачано с игрового портала PyArcade",
+      "# Играй онлайн и скачивай другие игры:",
+      "# https://github.io",
+      "# ==========================================\n\n"
+    ].join("\n");
+
+    const code = header + document.getElementById("raw-python-code").textContent;
+    const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tetris_pyarcade.py";
+    a.click();
+  }
+
+  startGame();
+</script>
+<script src="https://jsdelivr.net"></script>
+<script src="../app.js"></script>
+</body>
+</html>

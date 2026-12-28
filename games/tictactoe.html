@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Крестики-нолики — CodeGame</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 320px;
+      margin: 20px auto;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: rgba(30, 36, 64, 0.9);
+      border: 2px solid rgba(129, 140, 248, 0.4);
+      border-radius: 14px;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+    }
+    .cell:hover {
+      border-color: #a5b4fc;
+      background: rgba(49, 58, 102, 0.95);
+    }
+    .cell.x { color: #60a5fa; text-shadow: 0 0 12px rgba(96, 165, 250, 0.6); }
+    .cell.o { color: #f472b6; text-shadow: 0 0 12px rgba(244, 114, 182, 0.6); }
+    .status-banner {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #e0e7ff;
+    }
+    .mode-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    select.mode-select {
+      background: rgba(9, 11, 20, 0.9);
+      color: #fff;
+      border: 1px solid rgba(138, 155, 255, 0.4);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-bar">
+    <a href="../index.html" class="logo">← Назад в каталог игр</a>
+    <div class="stats-badge">⭐ Твои очки: <span id="total-stars">0</span>
+    <div id="auth-slot"></div>
+</div>
+  </div>
+</header>
+
+<main>
+  <div class="poster-layout">
+    <!-- Левая колонка: Игровое окно (мгновенный запуск) -->
+    <div class="panel">
+      <h2>❌⭕ Крестики-нолики</h2>
+
+      <div class="mode-bar">
+        <select id="game-mode" class="mode-select" onchange="restartGame()">
+          <option value="ai_hard">🤖 Против ИИ (Непобедимый Минимакс)</option>
+          <option value="ai_easy">🤖 Против ИИ (Лёгкий)</option>
+          <option value="pvp">👥 Два игрока на одном экране</option>
+        </select>
+        <button id="restart-btn" class="btn btn-secondary" onclick="restartGame()">↺ Новая партия</button>
+      </div>
+
+      <div id="status" class="status-banner">Игра готова! Твой ход (X)</div>
+
+      <div class="board" id="board">
+        <button class="cell" onclick="handleCellClick(0)"></button>
+        <button class="cell" onclick="handleCellClick(1)"></button>
+        <button class="cell" onclick="handleCellClick(2)"></button>
+        <button class="cell" onclick="handleCellClick(3)"></button>
+        <button class="cell" onclick="handleCellClick(4)"></button>
+        <button class="cell" onclick="handleCellClick(5)"></button>
+        <button class="cell" onclick="handleCellClick(6)"></button>
+        <button class="cell" onclick="handleCellClick(7)"></button>
+        <button class="cell" onclick="handleCellClick(8)"></button>
+      </div>
+    </div>
+
+    <!-- Правая колонка: Описание, инструкция и скачивание исходника Python -->
+    <div>
+      <div class="panel">
+        <h2>📖 Описание и правила игры</h2>
+        <p>Классическая логическая игра на поле 3×3. Игроки по очереди ставят крестики (<b>X</b>) и нолики (<b>O</b>). Побеждает тот, кто первым выстроит три своих знака по горизонтали, вертикали или диагонали.</p>
+        <ul>
+          <li><b>Победа над лёгким ИИ:</b> +10 ⭐ к общему счёту.</li>
+          <li><b>Ничья с непобедимым ИИ (Минимакс):</b> +5 ⭐ (обыграть его математически невозможно!).</li>
+          <li><b>Управление:</b> кликай мышкой или нажимай пальцем на любую свободную клетку.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>🐍 Исходный код на Python (Без веб-оформления)</h2>
+        <p>Хочешь изучить, как устроена логика игры, или запустить её у себя в консоли на ПК? Скачай чистый файл <code>tictactoe.py</code> без лишних библиотек:</p>
+        <pre class="code-box" id="raw-python-code">import random
+
+WIN_LINES = [
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),
+    (0, 4, 8), (2, 4, 6)
+]
+
+def check_winner(board):
+    for a, b, c in WIN_LINES:
+        if board[a] != " " and board[a] == board[b] == board[c]:
+            return board[a]
+    if " " not in board:
+        return "DRAW"
+    return None
+
+def print_board(board):
+    print()
+    for i in range(0, 9, 3):
+        print(f" {board[i]} | {board[i+1]} | {board[i+2]} ")
+        if i < 6:
+            print("---+---+---")
+    print()
+
+def main():
+    board = [" "] * 9
+    print("Крестики-нолики (клетки 1-9). Ты играешь за X!")
+    while True:
+        print_board(board)
+        move = int(input("Твой ход (1-9): ")) - 1
+        if move < 0 or move > 8 or board[move] != " ":
+            print("Клетка занята или неверный номер!")
+            continue
+        board[move] = "X"
+
+        res = check_winner(board)
+        if res:
+            print_board(board)
+            print("Победа!" if res == "X" else "Ничья!")
+            break
+
+        free = [i for i, v in enumerate(board) if v == " "]
+        board[random.choice(free)] = "O"
+
+        res = check_winner(board)
+        if res:
+            print_board(board)
+            print("Победил бот!" if res == "O" else "Ничья!")
+            break
+
+if __name__ == "__main__":
+    main()</pre>
+        <button class="btn" onclick="downloadPyFile()">⬇ Скачать чистый код (tictactoe.py)</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  PyArcade · Играй онлайн или скачивай чистый исходный код на Python
+</footer>
+
+<script>
+  const WIN_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let currentTurn = "X";
+  let gameOver = false;
+
+  document.getElementById("total-stars").textContent = localStorage.getItem("pyarcade_stars") || "0";
+
+  function checkWinner(b) {
+    for (const [a, c, d] of WIN_LINES) {
+      if (b[a] !== "" && b[a] === b[c] && b[a] === b[d]) {
+        return b[a];
+      }
+    }
+    if (!b.includes("")) return "DRAW";
+    return null;
+  }
+
+  function minimax(b, isMaximizing) {
+    const winner = checkWinner(b);
+    if (winner === "O") return 10;
+    if (winner === "X") return -10;
+    if (winner === "DRAW") return 0;
+
+    if (isMaximizing) {
+      let best = -100;
+      for (let i = 0; i < 9; i++) {
+        if (b[i] === "") {
+          b[i] = "O";
+          best = Math.max(best, minimax(b, false));
+          b[i] = "";
+        }
+      }
+      return best;
+    } else {
+      let best = 100;
+      for (let i = 0; i < 9; i++) {
+        if (b[i] === "") {
+          b[i] = "X";
+          best = Math.min(best, minimax(b, true));
+          b[i] = "";
+        }
+      }
+      return best;
+    }
+  }
+
+  function getBestMove(b) {
+    let bestScore = -100;
+    let bestMove = null;
+    for (let i = 0; i < 9; i++) {
+      if (b[i] === "") {
+        b[i] = "O";
+        const score = minimax(b, false);
+        b[i] = "";
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = i;
+        }
+      }
+    }
+    return bestMove;
+  }
+
+  function addStars(amount) {
+    const current = parseInt(localStorage.getItem("pyarcade_stars") || "0", 10);
+    const updated = current + amount;
+    localStorage.setItem("pyarcade_stars", String(updated));
+    document.getElementById("total-stars").textContent = String(updated);
+  }
+
+  function render() {
+    const cells = document.querySelectorAll(".cell");
+    cells.forEach((cell, i) => {
+      cell.textContent = board[i];
+      cell.className = "cell";
+      if (board[i] === "X") cell.classList.add("x");
+      if (board[i] === "O") cell.classList.add("o");
+    });
+  }
+
+  function setStatus(text) {
+    document.getElementById("status").textContent = text;
+  }
+
+  function finishIfNeeded() {
+    const res = checkWinner(board);
+    if (!res) return false;
+
+    gameOver = true;
+    const mode = document.getElementById("game-mode").value;
+
+    if (res === "X") {
+      const reward = mode === "ai_easy" ? 10 : 5;
+      addStars(reward);
+      setStatus(`🎉 Победили Крестики (X)! +${reward} ⭐`);
+    } else if (res === "O") {
+      setStatus("🤖 Победили Нолики (O)!");
+    } else {
+      if (mode === "ai_hard") {
+        addStars(5);
+        setStatus("🤝 Ничья с непобедимым ИИ! +5 ⭐");
+      } else {
+        setStatus("🤝 Ничья!");
+      }
+    }
+    return true;
+  }
+
+  function handleCellClick(idx) {
+    if (gameOver || board[idx] !== "") return;
+
+    const mode = document.getElementById("game-mode").value;
+    board[idx] = currentTurn;
+    render();
+
+    if (finishIfNeeded()) return;
+
+    if (mode === "pvp") {
+      currentTurn = currentTurn === "X" ? "O" : "X";
+      setStatus(`Ходит игрок: ${currentTurn}`);
+    } else {
+      const free = [];
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === "") free.push(i);
+      }
+      if (free.length > 0) {
+        const botIdx = mode === "ai_hard"
+          ? getBestMove(board)
+          : free[Math.floor(Math.random() * free.length)];
+        board[botIdx] = "O";
+        render();
+        if (!finishIfNeeded()) {
+          setStatus("Твой ход (X)");
+        }
+      }
+    }
+  }
+
+  function restartGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentTurn = "X";
+    gameOver = false;
+    render();
+    setStatus("Игра готова! Твой ход (X)");
+  }
+
+    function downloadPyFile() {
+    const header = [
+      "# ==========================================",
+      "# Скачано с игрового портала PyArcade",
+      "# Играй онлайн и скачивай другие игры:",
+      "# https://github.io",
+      "# ==========================================\n\n"
+    ].join("\n");
+
+    const code = header + document.getElementById("raw-python-code").textContent;
+    const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tictactoe_pyarcade.py";
+    a.click();
+  }
+
+  }
+</script>
+<script src="https://jsdelivr.net"></script>
+<script src="../app.js"></script>
+</body>
+</html>
