@@ -115,36 +115,32 @@ async function handleRegister() {
     return;
   }
 
+  statusEl.style.color = "#fca5a5";
   statusEl.textContent = "⏳ Создаю аккаунт...";
+
   const { data, error } = await sb.auth.signUp({
-  email,
-  password,
-  options: { emailRedirectTo: "https://281214murat-png.github.io/CodeGame/" }
-});
+    email,
+    password,
+    options: {
+      data: { username: username },
+      emailRedirectTo: "https://github.io"
+    }
+  });
 
   if (error) {
     statusEl.textContent = "❌ Ошибка: " + error.message;
     return;
   }
 
-  if (data.user) {
-    const localStars = parseInt(localStorage.getItem("pyarcade_stars") || "0", 10);
-    const { error: profErr } = await sb.from("profiles").insert({
-      id: data.user.id,
-      username: username,
-      stars: localStars
-    });
-
-    if (profErr) {
-      statusEl.textContent = "❌ Этот никнейм уже занят или требуется подтверждение почты.";
-      return;
-    }
-
+  if (data.session) {
     currentUser = data.user;
     await loadUserProfile();
     renderAuthButton();
     if (document.getElementById("leaderboard-list")) loadLeaderboard();
     closeAuthModal();
+  } else {
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = "✅ Письмо отправлено! Подтверди почту по ссылке, затем нажми «Войти».";
   }
 }
 
