@@ -116,7 +116,11 @@ async function handleRegister() {
   }
 
   statusEl.textContent = "⏳ Создаю аккаунт...";
-  const { data, error } = await sb.auth.signUp({ email, password });
+  const { data, error } = await sb.auth.signUp({
+  email,
+  password,
+  options: { emailRedirectTo: "https://281214murat-png.github.io/CodeGame/" }
+});
 
   if (error) {
     statusEl.textContent = "❌ Ошибка: " + error.message;
