@@ -407,12 +407,12 @@ if __name__ == "__main__":
   function downloadPyFile() {
     const header = [
       "# ==========================================",
-      "# Скачано с игрового портала PyArcade",
+      "# Скачано с игрового портала CodeGame",
       "# Играй онлайн и скачивай другие игры:",
-      "# https://github.io",
+      "# https://281214murat-png.github.io/CodeGame/",
       "# ==========================================\n\n"
     ].join("\n");
-
+    
     const code = header + document.getElementById("raw-python-code").textContent;
     const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
     const a = document.createElement("a");
