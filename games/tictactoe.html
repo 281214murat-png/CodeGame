@@ -63,16 +63,14 @@
 
 <header>
   <div class="nav-bar">
-    <a href="../index.html" class="logo">← Назад в каталог игр</a>
-    <div class="stats-badge">⭐ Твои очки: <span id="total-stars">0</span>
-    <div id="auth-slot"></div>
-</div>
+    <a href="../index.html" class="logo">← Назад в каталог CodeGame</a>
+    <div class="stats-badge">⭐ Твои очки: <span id="total-stars">0</span></div>
   </div>
 </header>
 
 <main>
   <div class="poster-layout">
-    <!-- Левая колонка: Игровое окно (мгновенный запуск) -->
+    <!-- Левая колонка: Игровое окно -->
     <div class="panel">
       <h2>❌⭕ Крестики-нолики</h2>
 
@@ -114,7 +112,7 @@
 
       <div class="panel">
         <h2>🐍 Исходный код на Python (Без веб-оформления)</h2>
-        <p>Хочешь изучить, как устроена логика игры, или запустить её у себя в консоли на ПК? Скачай чистый файл <code>tictactoe.py</code> без лишних библиотек:</p>
+        <p>Хочешь изучить, как устроена логика игры, или запустить её у себя в консоли на ПК? Скачай чистый файл <code>tictactoe_codegame.py</code>:</p>
         <pre class="code-box" id="raw-python-code">import random
 
 WIN_LINES = [
@@ -167,14 +165,14 @@ def main():
 
 if __name__ == "__main__":
     main()</pre>
-        <button class="btn" onclick="downloadPyFile()">⬇ Скачать чистый код (tictactoe.py)</button>
+        <button class="btn" onclick="downloadPyFile()">⬇ Скачать чистый код (tictactoe_codegame.py)</button>
       </div>
     </div>
   </div>
 </main>
 
 <footer>
-  PyArcade · Играй онлайн или скачивай чистый исходный код на Python
+  CodeGame · Играй онлайн или скачивай чистый исходный код на Python
 </footer>
 
 <script>
@@ -329,12 +327,12 @@ if __name__ == "__main__":
     setStatus("Игра готова! Твой ход (X)");
   }
 
-    function downloadPyFile() {
+  function downloadPyFile() {
     const header = [
       "# ==========================================",
-      "# Скачано с игрового портала PyArcade",
+      "# Скачано с игрового портала CodeGame",
       "# Играй онлайн и скачивай другие игры:",
-      "# https://github.io",
+      "# https://281214murat-png.github.io/CodeGame/",
       "# ==========================================\n\n"
     ].join("\n");
 
@@ -342,13 +340,9 @@ if __name__ == "__main__":
     const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "tictactoe_pyarcade.py";
+    a.download = "tictactoe_codegame.py";
     a.click();
   }
-
-  }
 </script>
-<script src="https://jsdelivr.net"></script>
-<script src="../app.js"></script>
 </body>
 </html>
