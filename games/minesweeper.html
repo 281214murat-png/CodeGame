@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Космический Сапёр — CodeGame</title>
+  <title>КСапёр — CodeGame</title>
   <link rel="stylesheet" href="../style.css">
   <style>
     .mine-controls {
@@ -93,7 +93,7 @@
   <div class="poster-layout">
     <!-- Левая колонка: Игровое поле Сапёра -->
     <div class="panel">
-      <h2>💣 Космический Сапёр</h2>
+      <h2>💣Сапёр</h2>
 
       <div class="mine-controls">
         <select id="difficulty" class="diff-select" onchange="initMinefield()">
@@ -113,7 +113,7 @@
     <div>
       <div class="panel">
         <h2>📖 Описание и правила игры</h2>
-        <p>Очисти космический сектор от скрытых астероидных мин. Число в открытой клетке показывает, сколько мин находится в 8 соседних клетках вокруг неё.</p>
+        <p>Очисти поле от мин. Число в открытой клетке показывает, сколько мин находится в 8 соседних клетках вокруг неё.</p>
         <ul>
           <li><b>Безопасный старт:</b> мины расставляются только после твоего первого клика — подорваться на первом ходе невозможно.</li>
           <li><b>Награда за победу:</b> <b>+15 ⭐</b> на уровне «Новичок» и <b>+30 ⭐</b> на уровне «Командир».</li>
@@ -197,14 +197,14 @@ def main():
 
 if __name__ == "__main__":
     main()</pre>
-        <button class="btn" onclick="downloadPyFile()">⬇ Скачать чистый код (minesweeper_pyarcade.py)</button>
+        <button class="btn" onclick="downloadPyFile()">⬇ Скачать чистый код (minesweeper_codegame.py)</button>
       </div>
     </div>
   </div>
 </main>
 
 <footer>
-  PyArcade · Играй онлайн или скачивай чистый исходный код на Python
+  CodeGame · Играй онлайн или скачивай чистый исходный код на Python
 </footer>
 
 <script>
@@ -390,7 +390,7 @@ if __name__ == "__main__":
     const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "minesweeper_pyarcade.py";
+    a.download = "minesweeper_codegame.py";
     a.click();
   }
 
